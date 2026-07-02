@@ -21,7 +21,7 @@ _fiber_switch_direct:
     ; this_fiber in edi 
     mov edi , edx 
     ; target fiber addr in esi
-    mov esi , dword[ebp + 12]
+    mov edx , dword[ebp + 12]
 
 
     ; move eip to this_fiber
@@ -33,7 +33,7 @@ _fiber_switch_direct:
     ; caculate the right stack pointer
     mov ecx , esp
     ; 8 bytes total are taken 
-    ; from ebp and eip 
+    ; from ebp and eip , param1 , param2
     add ecx , 8 
     ; move esp to stack pointer
     ; 8 offset from fiber str
@@ -48,15 +48,15 @@ _fiber_switch_direct:
 
 
     ; load fiber stack frame ptr
-    mov ebp , dword [esi + 4]
+    mov ebp , dword [edx + 4]
     ; load fiber stack pointer
-    mov esp , dword [esi + 8]
+    mov esp , dword [edx + 8]
     ; load the store registers
-    mov ebx , dword [esi + 12]
-    mov edi , dword [esi + 16]
-    mov esi , dword [esi + 20]
+    mov ebx , dword [edx + 12]
+    mov edi , dword [edx + 16]
+    mov esi , dword [edx + 20]
     ; load to register instr ptr
-    mov eax , dword [esi + 0]
+    mov eax , dword [edx + 0]
     ; jump to this address
     jmp eax
 

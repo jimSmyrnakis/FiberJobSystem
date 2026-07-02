@@ -32,9 +32,9 @@ _fiber_switch_direct:
     mov dword[edi + 4] , ecx  
     ; caculate the right stack pointer
     mov ecx , esp
-    ; 16 bytes total are taken 
-    ; from ebp and eip , param1 , param2
-    add ecx , 16 
+    ; 8 bytes total are taken 
+    ; from ebp and eip 
+    add ecx , 8 
     ; move esp to stack pointer
     ; 8 offset from fiber str
     mov dword[edi + 8] , ecx 

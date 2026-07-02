@@ -48,7 +48,7 @@ void _arch_layer_init(void){
     if (is_init == 0){
         #if defined(__x86_64__)
             runtime_layer.init_stack = _x64_SysV_init_stack;  
-        #elsif defined(__X86_32__)
+        #elsif defined(__i386__)
             runtime_layer.init_stack = _x86_cdecl_init_stack; 
         #else 
             #error Not supported Architecture     

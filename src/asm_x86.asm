@@ -26,10 +26,10 @@ _fiber_switch_direct:
 
     ; move eip to this_fiber
     ; 0 offset from fiber struct
-    mov dword[rdi + 0] , eax 
+    mov dword[edi + 0] , eax 
     ; move ebp to stack frame ptr
     ; 4 offset from fiber
-    mov dword[rdi + 4] , ecx  
+    mov dword[edi + 4] , ecx  
     ; caculate the right stack pointer
     mov ecx , esp
     ; 16 bytes total are taken 

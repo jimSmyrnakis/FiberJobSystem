@@ -21,9 +21,9 @@ extern "C" {
      * 
      */
     enum fiber_state{
-        FIBER_READY ,
-        FIBER_RUNNING ,
-        FIBER_FINISHED
+        FIBER_READY     = 1,
+        FIBER_RUNNING   = 2,
+        FIBER_FINISHED  = 3
     };
     typedef enum fiber_state fiber_state;
     
@@ -138,6 +138,15 @@ extern "C" {
      * from 1 to MAX(U32) as a guid , for max number of MAX(u32) fiber init calls .
      */
     uint32_t fiber_get_id(fiber* fib);
+
+    /**
+     * @brief Returns the fiber state .
+     * 
+     * @param fib The fiber to get the state from . 
+     * @return fiber_state FIBER_READY , FIBER_RUNNING , FIBER_FINISHED or 0 if 
+     * fib is NULL or not initialized .
+     */
+    fiber_state fiber_get_state(fiber* fib);
 
 #ifdef __cplusplus
 }

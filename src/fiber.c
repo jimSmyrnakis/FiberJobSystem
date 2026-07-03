@@ -147,3 +147,13 @@
 
         return fib->id;
     }
+
+    fiber_state fiber_get_state(fiber* fib){
+        if (fib == NULL)
+            return 0;
+
+        if (fib->ctx.sig != _FIBER_CONTEXT_SIG)
+            return 0;
+
+        return fib->stt;
+    }

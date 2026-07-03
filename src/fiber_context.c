@@ -52,7 +52,7 @@
 
             // init context
             ctx->_stack_size = min_page_len;
-            ctx->sig = SIG;
+            
 
             
             // call mmap to create writable pages .
@@ -96,9 +96,16 @@
             }
             
             
-            return _arch_layer_init_stack(ctx , 
+            int res =  _arch_layer_init_stack(ctx , 
                 ctx->_stack_ptr , 
                 ctx->_stack_ptr - min_page_len, entry_point , exit_point);
+            if (res != __FIBER_ERR_OK){
+                //try free the pages
+                munmap(ctx->_stack_base , total_page_len);
+                return res;
+            }
+            ctx->sig = SIG;
+            return __FIBER_ERR_OK;
         }
 
 

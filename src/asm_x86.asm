@@ -33,7 +33,7 @@ _fiber_switch_direct:
     ; caculate the right stack pointer
     mov ecx , esp
     ; 8 bytes total are taken 
-    ; from ebp and eip , param1 , param2
+    ; from ebp and eip 
     add ecx , 8 
     ; move esp to stack pointer
     ; 8 offset from fiber str

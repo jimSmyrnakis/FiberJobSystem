@@ -12,15 +12,13 @@ int _x64_SysV_init_stack(_fiber_context* ctx , uintptr_t high , uintptr_t low , 
     if (((high - 8) <= low ))
         return __FIBER_ERR_TSSS;
 
-    if (ctx->sig != _FIBER_CONTEXT_SIG)
-        return __FIBER_ERR_FNIN;
 
     ctx->_instr_ptr = (uintptr_t)entry;
     ctx->_stack_ptr = high - 8;
     *((uintptr_t *)ctx->_stack_ptr) = (uintptr_t)exit_point;
 
     ctx->_frame_ptr = 0;
-
+    ctx->sig = _FIBER_CONTEXT_SIG;
     return __FIBER_ERR_OK;
 }
 

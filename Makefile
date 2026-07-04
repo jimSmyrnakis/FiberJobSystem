@@ -3,6 +3,11 @@ AR      := ar
 ASM     := nasm
 
 SRC_DIR := src
+INC_DIR := inc
+
+# headers from src that should be available in inc
+INC_SRC_HEADERS := $(shell find $(SRC_DIR) -maxdepth 1 -name '*.h')
+INC_HEADERS := $(patsubst $(SRC_DIR)/%,$(INC_DIR)/%,$(INC_SRC_HEADERS))
 
 #----------------------------------------------------------
 # Architecture detection
@@ -69,8 +74,25 @@ RELEASE_OBJS := $(RELEASE_C_OBJS) $(RELEASE_ASM_OBJS)
 
 all: debug release
 
-debug: $(DEBUG_LIB)
-release: $(RELEASE_LIB)
+debug: inc $(DEBUG_LIB)
+release: inc $(RELEASE_LIB)
+
+#----------------------------------------------------------
+# Generate include folder and headers
+#----------------------------------------------------------
+.PHONY: inc
+inc: $(INC_HEADERS) $(INC_DIR)/job_system.h
+
+$(INC_DIR)/%.h: $(SRC_DIR)/%.h
+	@mkdir -p $(dir $@)
+	cp $< $@
+
+$(INC_DIR)/job_system.h: $(INC_HEADERS)
+	@mkdir -p $(dir $@)
+	@printf "" > $@
+	@for h in $(notdir $(INC_HEADERS)); do \
+		printf '#include "%s"\n' "$$h" >> $@; \
+	done
 
 #----------------------------------------------------------
 # Libraries
@@ -109,7 +131,7 @@ $(RELEASE_OBJ_DIR)/%.o: $(SRC_DIR)/%_$(ARCH).asm
 # Cleanup
 #----------------------------------------------------------
 clean:
-	rm -rf obj lib
+	rm -rf ./obj ./lib ./inc
 
 #----------------------------------------------------------
 # Dependencies

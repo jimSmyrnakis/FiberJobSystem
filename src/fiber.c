@@ -19,6 +19,8 @@
 
     static inline void  try_init_thread_fiber(){
         if (thread_has_init == 0){
+            if (_arch_layer_is_init() != __FIBER_ERR_OK)
+            _arch_layer_init();
             thread_fiber.id = ++s_id;
             thread_fiber.ctx.sig =  _FIBER_CONTEXT_SIG ;
             thread_fiber.stt = FIBER_RUNNING;
@@ -47,8 +49,7 @@
 
     int fiber_init(fiber* fib , uint32_t stack_size , fiber_proc routine , void* arg){
         try_init_thread_fiber();
-        if (_arch_layer_is_init() != __FIBER_ERR_OK)
-            _arch_layer_init();
+        
 
         if ( !routine || !fib )
             return __FIBER_ERR_BARG;
@@ -66,8 +67,6 @@
 
     int fiber_reset(fiber* fib , fiber_proc routine , void* arg){
         try_init_thread_fiber();
-        if (_arch_layer_is_init() != __FIBER_ERR_OK)
-            _arch_layer_init();
 
         
         if (!routine || !fib )

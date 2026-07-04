@@ -40,33 +40,35 @@ static int callback(struct dl_phdr_info *info, size_t size, void *data) {
 
     return 0;
 }
-
+char msg[1024]= {0};
 
 int main(void){
     
     int res = fiber_init(&fib1 , 4 * 1024 , Job1 , NULL);
     if (res != __FIBER_ERR_OK){
-        printf("Error : %d" , res);
-        __builtin_trap();
+        
+        sprintf(msg , "Error : %d\n" , res);
+        FIBER_ASSERT( 0 , msg);
+        exit(1);
     }
 
     res = fiber_init(&fib2, 4 * 1024 , Job2 , NULL);
     if (res != __FIBER_ERR_OK){
         printf("Error : %d" , res);
-        __builtin_trap();
+        exit(1);
     }
     
     
     res = fiber_switch(&fib1);
     if (res != __FIBER_ERR_OK){
         printf("Error : %d" , res);
-        __builtin_trap();
+        exit(1);
     }
 
     res = fiber_switch(&fib2);
     if (res != __FIBER_ERR_OK){
         printf("Error : %d" , res);
-        __builtin_trap();
+        exit(1);
     }
 
     
@@ -75,7 +77,7 @@ int main(void){
     res = fiber_switch(NULL);
     if (res != __FIBER_ERR_OK){
         printf("Error : %d\n" , res);
-        __builtin_trap();
+        exit(1);
     }
     // hehe i switch back to my self
     printf("And switching back to my self is valid , oh yeah !!!\n");

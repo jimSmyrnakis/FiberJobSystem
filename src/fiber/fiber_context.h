@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stddef.h>
-#include "error.h"
+#include "../error.h"
 #include "registers.h"
 
 /**

@@ -5,8 +5,8 @@ ASM     := nasm
 SRC_DIR := src
 INC_DIR := inc
 
-# headers from src that should be available in inc
-INC_SRC_HEADERS := $(shell find $(SRC_DIR) -maxdepth 1 -name '*.h')
+# headers from src (recursively) that should be available in inc
+INC_SRC_HEADERS := $(shell find $(SRC_DIR) -name '*.h')
 INC_HEADERS := $(patsubst $(SRC_DIR)/%,$(INC_DIR)/%,$(INC_SRC_HEADERS))
 
 #----------------------------------------------------------
@@ -40,7 +40,9 @@ endif
 C_SRCS := $(shell find $(SRC_DIR) -name '*.c')
 
 # architecture-specific ASM selection
-ASM_SRCS := $(shell find $(SRC_DIR) -name '*_$(ARCH).asm')
+# prefer assembly placed under Linux/$(ARCH) directories, but also accept
+# files named *_$(ARCH).asm anywhere under src
+ASM_SRCS := $(shell find $(SRC_DIR) -path '*/Linux/$(ARCH)/*.asm' -o -name '*_$(ARCH).asm')
 
 #----------------------------------------------------------
 # Build configurations
@@ -60,11 +62,11 @@ RELEASE_CFLAGS := -Wall -Wextra -O2 -DNDEBUG -I./inc
 # Object lists
 #----------------------------------------------------------
 DEBUG_C_OBJS := $(patsubst $(SRC_DIR)/%.c,$(DEBUG_OBJ_DIR)/%.o,$(C_SRCS))
-DEBUG_ASM_OBJS := $(patsubst $(SRC_DIR)/%_$(ARCH).asm,$(DEBUG_OBJ_DIR)/%.o,$(ASM_SRCS))
+DEBUG_ASM_OBJS := $(patsubst $(SRC_DIR)/%.asm,$(DEBUG_OBJ_DIR)/%.o,$(ASM_SRCS))
 DEBUG_OBJS := $(DEBUG_C_OBJS) $(DEBUG_ASM_OBJS)
 
 RELEASE_C_OBJS := $(patsubst $(SRC_DIR)/%.c,$(RELEASE_OBJ_DIR)/%.o,$(C_SRCS))
-RELEASE_ASM_OBJS := $(patsubst $(SRC_DIR)/%_$(ARCH).asm,$(RELEASE_OBJ_DIR)/%.o,$(ASM_SRCS))
+RELEASE_ASM_OBJS := $(patsubst $(SRC_DIR)/%.asm,$(RELEASE_OBJ_DIR)/%.o,$(ASM_SRCS))
 RELEASE_OBJS := $(RELEASE_C_OBJS) $(RELEASE_ASM_OBJS)
 
 #----------------------------------------------------------
@@ -90,8 +92,9 @@ $(INC_DIR)/%.h: $(SRC_DIR)/%.h
 $(INC_DIR)/job_system.h: $(INC_HEADERS)
 	@mkdir -p $(dir $@)
 	@printf "" > $@
-	@for h in $(notdir $(INC_HEADERS)); do \
-		printf '#include "%s"\n' "$$h" >> $@; \
+	@for h in $(INC_HEADERS); do \
+		rel=$${h#$(INC_DIR)/}; \
+		printf '#include "%s"\n' "$$rel" >> $@; \
 	done
 
 #----------------------------------------------------------
@@ -119,11 +122,11 @@ $(RELEASE_OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 #----------------------------------------------------------
 # Assembly (architecture-selected)
 #----------------------------------------------------------
-$(DEBUG_OBJ_DIR)/%.o: $(SRC_DIR)/%_$(ARCH).asm
+$(DEBUG_OBJ_DIR)/%.o: $(SRC_DIR)/%.asm
 	@mkdir -p $(dir $@)
 	$(ASM) $(AFLAGS) $< -o $@
 
-$(RELEASE_OBJ_DIR)/%.o: $(SRC_DIR)/%_$(ARCH).asm
+$(RELEASE_OBJ_DIR)/%.o: $(SRC_DIR)/%.asm
 	@mkdir -p $(dir $@)
 	$(ASM) $(AFLAGS) $< -o $@
 

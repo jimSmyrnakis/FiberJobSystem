@@ -1,7 +1,7 @@
-#include "fiber.h"
+#include <fiber/fiber.h>
 #include <stdlib.h>
-#include "arch.h"
-#include "../macrosz.h"
+#include <fiber/arch.h>
+#include <macrosz.h>
     // fiber of each thread 
     static _Thread_local fiber          thread_fiber;
     static _Thread_local uint8_t        thread_has_init = 0;

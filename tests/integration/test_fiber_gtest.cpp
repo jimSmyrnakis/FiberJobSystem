@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "../../inc/job_system.h"
+#include "job_system.h"
 
 struct YieldState {
     int count = 0;

@@ -9,7 +9,6 @@ if exist bin rmdir /s /q bin
 if exist obj rmdir /s /q obj
 
 del /q Makefile 2>nul
-del /q aoshll.make 2>nul
 del /q *.make 2>nul
 del /q *.workspace 2>nul
 del /q *.sln 2>nul

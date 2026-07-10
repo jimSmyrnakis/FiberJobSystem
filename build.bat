@@ -23,17 +23,13 @@ if /I "%PROCESSOR_ARCHITEW6432%"=="arm64" set "PLATFORM=arm64"
 if /I "%PROCESSOR_ARCHITEW6432%"=="arm" set "PLATFORM=arm32"
 
 if /I "%ACTION%"=="configure" (
-    premake5 gmake
+    premake5 vs2022
 ) else if /I "%ACTION%"=="build" (
-    premake5 gmake
-    make config=debug_%PLATFORM%
-    make config=release_%PLATFORM%
+    premake5 vs2022
 ) else if /I "%ACTION%"=="clean" (
     make clean
 ) else if /I "%ACTION%"=="setup" (
-    premake5 gmake
-    make config=debug_%PLATFORM%
-    make config=release_%PLATFORM%
+    premake5 vs2022
 ) else (
     echo Usage: build.bat [configure^|build^|clean^|setup]
     exit /b 2

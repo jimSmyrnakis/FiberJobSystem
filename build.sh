@@ -23,26 +23,29 @@ detect_platform() {
 
 PLATFORM="$(detect_platform)"
 ACTION="${1:-build}"
-
 case "$ACTION" in
     configure)
-        premake5 gmake
+        premake5 gmake2
         ;;
     build)
-        premake5 gmake
+        premake5 gmake2
         make config="debug_${PLATFORM}"
         make config="release_${PLATFORM}"
+        make config="dist_${PLATFORM}"
         ;;
     clean)
         make clean
         ;;
     setup)
-        premake5 gmake
+        premake5 gmake2
         make config="debug_${PLATFORM}"
         make config="release_${PLATFORM}"
+        make config="dist_${PLATFORM}"
         ;;
     *)
         echo "Usage: ./build.sh [configure|build|clean|setup]" >&2
         exit 2
         ;;
 esac
+
+

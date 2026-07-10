@@ -6,7 +6,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
 rm -rf bin obj lib
-rm -f Makefile aoshll.make
+rm -f Makefile ./*.make
 rm -f *.make
 rm -f *.workspace
 rm -f *.sln

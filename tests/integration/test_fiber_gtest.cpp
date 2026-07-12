@@ -165,7 +165,4 @@ TEST(FiberApiIntegration, CurrentAndIdChecks) {
     EXPECT_EQ(__FIBER_ERR_OK, fiber_switch(nullptr));
 }
 
-int main(int argc, char** argv) {
-    ::testing::InitGoogleTest(&argc, argv);
-    return RUN_ALL_TESTS();
-}
+

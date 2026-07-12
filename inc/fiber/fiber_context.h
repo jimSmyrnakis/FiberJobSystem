@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "../error.h"
+#include "../macrosz.h"
 #include "registers.h"
 
 /**
@@ -73,7 +74,7 @@
      * 4. __FIBER_ERR_PSUN if we can't find the os page size 
      * 5. __FIBER_ERR_PMFL if paging request's failed .
      */
-    int _fiber_context_init(
+    SDK_API int _fiber_context_init(
         _fiber_context* ctx , 
         uint32_t stack_size , 
         void* entry_point   , 
@@ -95,7 +96,7 @@
      * 3. __FIBER_ERR_OK   if everything completed without errors .
      * 4. __FIBER_ERR_TSSS if stack has errors , like be too small . 
      */
-    int _fiber_context_reset(_fiber_context* ctx , void* entry_point , void* exit_point);
+    SDK_API int _fiber_context_reset(_fiber_context* ctx , void* entry_point , void* exit_point);
 
     /**
      * @brief Finilize the fiber context , free's pages etc.
@@ -106,7 +107,7 @@
      * 2. __FIBER_ERR_BARG if ctx is null .
      * 3. __FIBER_ERR_PMFL if unmapping failed . 
      */ 
-    int _fiber_context_fini(_fiber_context* ctx);
+    SDK_API int _fiber_context_fini(_fiber_context* ctx);
 
     /**
      * @brief Switch Fibers context on our thread stack context . Saves
@@ -121,7 +122,7 @@
      * 2. __FIBER_ERR_FINI if no one of the fibers is not initialized
      * 3. __FIBER_ERR_BARG if this_fiber or target fiber are NULL .
      */
-    int _fiber_context_switch(
+    SDK_API int _fiber_context_switch(
         _fiber_context* this_fiber , 
         _fiber_context* target_fiber
     );
@@ -134,7 +135,7 @@
      * @param this_fiber 
      * @param target_fiber 
      */
-    extern void _fiber_switch_direct(
+    extern SDK_API void _fiber_switch_direct(
         _fiber_context* this_fiber , 
         _fiber_context* target_fiber 
     );

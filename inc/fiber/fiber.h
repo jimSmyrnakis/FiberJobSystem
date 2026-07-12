@@ -62,7 +62,7 @@ extern "C" {
      *      5. __FIBER_ERR_PSUN if we can't find the os page size . 
      *      6. __FIBER_ERR_PMFL if paging request's failed .
      */
-    int fiber_init(fiber* fib , uint32_t stack_size  , fiber_proc routine , void* arg);
+    SDK_API int fiber_init(fiber* fib , uint32_t stack_size  , fiber_proc routine , void* arg);
     
     /**
      * @brief Reset's the Fiber stack context to the initial one at creation . 
@@ -82,7 +82,7 @@ extern "C" {
      *      4. __FIBER_ERR_FNIN : If fib is not previusly initialized .
      *      5. __FIBER_ERR_TSSS : If fib stack has errors , like be too small .
      */
-    int fiber_reset(fiber* fib , fiber_proc routine , void* arg);
+    SDK_API int fiber_reset(fiber* fib , fiber_proc routine , void* arg);
 
     /**
      * @brief Finilized the fiber , like un mapp os pages of the stack and 
@@ -96,7 +96,7 @@ extern "C" {
      *      3. __FIBER_ERR_INVLD: If fib state is RUNNING 
      *      4. __FIBER_ERR_PMFL : If paging system calls failed to unmap pages . 
      */
-    int fiber_fini(fiber* fib );
+    SDK_API int fiber_fini(fiber* fib );
 
     /**
      * @brief Use it to switch stack context to the fiber stack context and resume 
@@ -114,7 +114,7 @@ extern "C" {
      *      1. __FIBER_ERR_OK   : If everything completed.
      *      2. __FIBER_ERR_FINI : If the fiber is not initialized . 
      */
-    int fiber_switch(fiber* target);
+    SDK_API int fiber_switch(fiber* target);
 
     /**
      * @brief Same as fiber_switch(NULL) and can be used for switching 
@@ -128,7 +128,7 @@ extern "C" {
      * 
      * @return fiber* Thread current fiber pointer .
      */
-    fiber* fiber_current(void);
+    SDK_API fiber* fiber_current(void);
 
     /**
      * @brief Returns the fiber id .
@@ -137,7 +137,7 @@ extern "C" {
      * @return uint32_t 0 If fiber is not initialized or fib is NULL and a number 
      * from 1 to MAX(U32) as a guid , for max number of MAX(u32) fiber init calls .
      */
-    uint32_t fiber_get_id(fiber* fib);
+    SDK_API uint32_t fiber_get_id(fiber* fib);
 
     /**
      * @brief Returns the fiber state .
@@ -146,7 +146,7 @@ extern "C" {
      * @return fiber_state FIBER_READY , FIBER_RUNNING , FIBER_FINISHED or 0 if 
      * fib is NULL or not initialized .
      */
-    fiber_state fiber_get_state(fiber* fib);
+    SDK_API fiber_state fiber_get_state(fiber* fib);
 
 #ifdef __cplusplus
 }

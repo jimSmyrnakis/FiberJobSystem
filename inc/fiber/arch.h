@@ -7,6 +7,7 @@ extern "C" {
     #include "error.h"
     #include <stdint.h>
     #include <stddef.h>
+    #include "../macrosz.h"
     struct _fiber_context;
 
     struct _arch_layer{
@@ -24,18 +25,18 @@ extern "C" {
         
     };
     typedef struct _arch_layer _arch_layer;
-    extern _arch_layer runtime_layer;
+    extern SDK_API _arch_layer runtime_layer;
 
-    void _arch_layer_init(void);
+    SDK_API void _arch_layer_init(void);
 
-    int _arch_layer_is_init(void);
+    SDK_API int _arch_layer_is_init(void);
 
     #define _arch_layer_init_stack(ctx , high , low , entry_point , exit_point)\
     _arch_layer_is_init() == __FIBER_ERR_OK ? \
     ( (int)runtime_layer.init_stack(ctx , high , low , entry_point , exit_point ) ) : \
     (int)__FIBER_ERR_FNIN 
 
-
+ 
     
 
 #ifdef __cplusplus

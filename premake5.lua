@@ -1,42 +1,25 @@
-workspace "Engine"
-    configurations { "Debug", "Release" , "Dist" }
-    platforms { "x86", "x64", "arm32", "arm64" }
-    
-    startproject "FiberJobSystem"
-
-    filter "platforms:x86"
-        architecture "x86"
-
-    filter "platforms:x64"
-        architecture "x64"
-
-    filter "platforms:arm32"
-        architecture "arm"
-
-    filter "platforms:arm64"
-        architecture "arm64"
-    
-    filter{}
 
 project "FiberJobSystem"
-    kind "StaticLib"
+    kind "SharedLib"
     language "C++"
     
 
-    includedirs { "src" , "inc"}
+    includedirs { "src" , "inc" , "../EngineSDKTools/inc"}
     cleancommands {
         "{RMDIR} %{prj.location}/lib",
-        "{RMDIR} %{prj.location}/obj"
+        "{RMDIR} %{prj.location}/obj",
+        "{RMDIR} %{prj.location}/bin",
+        "{RMDIR} %{prj.location}/reports"
     }
 
     
     files{
         "./src/**.c",
-        "./src/**.cpp"
+        "./src/**.cpp",
+        "./src/*.c",
+        "./src/*.cpp"
         
-
     }
-
 
     -- C files use C17
     filter "files:**.c"
@@ -48,35 +31,46 @@ project "FiberJobSystem"
 
     filter{}
 
+        
 
+
+    filter {"system:linux"}
+        removefiles { "src/Windows/**" , "src/**/Windows/**"  }
+        targetdir "lib/Linux/%{cfg.platform}/%{cfg.buildcfg}"
+        objdir "obj/Linux/%{cfg.platform}/%{cfg.buildcfg}"
+        buildoptions{
+            "-fvisibility=hidden"
+        }
+        defines{
+            "_SDK_LINUX" ,
+            "_SDK_BUILD"
+        }
+
+    filter {"system:windows"}
+        removefiles { "src/Linux/**" , "src/**/Linux/**"  }
+        targetdir "lib/Windows/%{cfg.platform}/%{cfg.buildcfg}"
+        objdir "obj/Windows/%{cfg.platform}/%{cfg.buildcfg}"
+        defines{
+            "_SDK_WINDOWS" ,
+            "_SDK_BUILD"
+        }
+    filter{}
 
 
 
 
 
     filter { "system:linux", "platforms:x86" }
-        removefiles { "src/Windows/**"   }
-        files{"src/Linux/x86/*.asm"}
-        targetdir "lib/LinuxX86/%{cfg.buildcfg}"
-        objdir "obj/LinuxX86/%{cfg.buildcfg}"
+        files{"src/Linux/x86/*.asm" , "src/**/Linux/x86/*.asm"}
 
     filter { "system:linux", "platforms:x64" }
-        removefiles { "src/Windows/**"   }
-        files{"src/Linux/x64/*.asm"}
-        targetdir "lib/LinuxX64/%{cfg.buildcfg}"
-        objdir "obj/LinuxX64/%{cfg.buildcfg}"
+        files{"src/Linux/x64/*.asm" , "src/**/Linux/x64/*.asm"}
 
     filter { "system:linux", "platforms:arm32" }
-        removefiles { "src/Windows/**"   }
-        files{"src/Linux/ARM32/*.s"}
-        targetdir "lib/LinuxARM32/%{cfg.buildcfg}"
-        objdir "obj/LinuxARM32/%{cfg.buildcfg}"
+        files{"src/Linux/ARM32/*.s" , "src/**/Linux/ARM32/*.s"}
 
     filter { "system:linux", "platforms:arm64" }
-        removefiles { "src/Windows/**"   }
-        files{"src/Linux/ARM64/*.s"}
-        targetdir "lib/LinuxARM64/%{cfg.buildcfg}"
-        objdir "obj/LinuxARM64/%{cfg.buildcfg}"
+        files{"src/Linux/ARM64/*.s" , "src/**/Linux/ARM64/*.s"}
 
     filter{}
 
@@ -86,28 +80,16 @@ project "FiberJobSystem"
 
 
     filter { "system:windows", "platforms:x86" }
-        removefiles { "src/Linux/**"   }
-        files{"src/Windows/x86/*.asm"}
-        targetdir "lib/WindowsX86/%{cfg.buildcfg}"
-        objdir "obj/WindowsX86/%{cfg.buildcfg}"
+        files{"src/Windows/x86/*.asm" , "src/**/Windows/x86/*.asm"}
 
     filter { "system:windows", "platforms:x64" }
-        removefiles { "src/Linux/**"   }
-        files{"src/Windows/x64/*.asm"}
-        targetdir "lib/WindowsX64/%{cfg.buildcfg}"
-        objdir "obj/WindowsX64/%{cfg.buildcfg}"
+        files{"src/Windows/x64/*.asm" , "src/**/Windows/x64/*.asm"}
 
     filter { "system:windows", "platforms:arm32" }
-        removefiles { "src/Linux/**"   }
-        files{"src/Windows/ARM32/*.asm"}
-        targetdir "lib/WindowsARM32/%{cfg.buildcfg}"
-        objdir "obj/WindowsARM32/%{cfg.buildcfg}"
+        files{"src/Windows/ARM32/*.asm" , "src/**/Windows/ARM32/*.asm"}
 
     filter { "system:windows", "platforms:arm64" }
-        removefiles { "src/Linux/**"   }
-        files{"src/Windows/ARM64/*.asm"}
-        targetdir "lib/WindowsARM64/%{cfg.buildcfg}"
-        objdir "obj/WindowsARM64/%{cfg.buildcfg}"
+        files{"src/Windows/ARM64/*.asm" , "src/**/Windows/ARM64/*.asm"}
         
     
     filter{}
@@ -115,7 +97,7 @@ project "FiberJobSystem"
 
         
         -- x86 Linux NASM
-    filter { "system:linux", "platforms:x86", "files:src/Linux/x86/**.asm" }
+    filter { "system:linux", "platforms:x86", "files:src/**/*.asm" }
         buildcommands {
             "nasm -f elf32 %{file.relpath} -o %{cfg.objdir}/%{file.basename}.o"
         }
@@ -126,8 +108,7 @@ project "FiberJobSystem"
 
 
     -- x64 Linux NASM
-
-    filter { "system:linux", "platforms:x64", "files:src/Linux/x64/**.asm" }
+    filter { "system:linux", "platforms:x64", "files:src/**/*.asm" }
         
         buildcommands {
             "nasm -f elf64 %{file.relpath} -o %{cfg.objdir}/%{file.basename}.o"
@@ -136,13 +117,13 @@ project "FiberJobSystem"
         buildoutputs {
             "%{cfg.objdir}/%{file.basename}.o"
         }
-        buildmessage "ASM FILE: %{file.relpath}"
+        
         
 
 
 
     -- Linux ARM32 GNU assembler
-    filter { "system:linux", "platforms:arm32", "files:src/Linux/ARM32/**.s" }
+    filter { "system:linux", "platforms:arm32", "files:src/**/*.s" }
         buildcommands {
             "arm-linux-gnueabihf-as %{file.relpath} -o %{cfg.objdir}/%{file.basename}.o"
         }
@@ -153,7 +134,7 @@ project "FiberJobSystem"
 
 
     -- Linux ARM64 GNU assembler
-    filter { "system:linux", "platforms:arm64", "files:src/Linux/ARM64/**.s" }
+    filter { "system:linux", "platforms:arm64", "files:src/**/*.s" }
         buildcommands {
             "aarch64-linux-gnu-as %{file.relpath} -o %{cfg.objdir}/%{file.basename}.o"
         }
@@ -164,7 +145,7 @@ project "FiberJobSystem"
 
 
     -- Windows x86 NASM
-    filter { "system:windows", "platforms:x86", "files:src/Windows/x86/**.asm" }
+    filter { "system:windows", "platforms:x86", "files:src/**/*.asm" }
         buildcommands {
             "nasm -f win32 %{file.relpath} -o %{cfg.objdir}/%{file.basename}.obj"
         }
@@ -175,7 +156,7 @@ project "FiberJobSystem"
 
 
     -- Windows x64 NASM
-    filter { "system:windows", "platforms:x64", "files:src/Windows/x64/**.asm" }
+    filter { "system:windows", "platforms:x64", "files:src/**/*.asm" }
         buildcommands {
             "nasm -f win64 %{file.relpath} -o %{cfg.objdir}/%{file.basename}.obj"
         }
@@ -186,7 +167,7 @@ project "FiberJobSystem"
 
 
     -- Windows ARM32
-    filter { "system:windows", "platforms:arm32", "files:src/Windows/ARM32/**.s" }
+    filter { "system:windows", "platforms:arm32", "files:src/**/*.asm" }
         buildcommands {
             "armasm %{file.relpath} -o %{cfg.objdir}/%{file.basename}.obj"
         }
@@ -197,7 +178,7 @@ project "FiberJobSystem"
 
 
     -- Windows ARM64
-    filter { "system:windows", "platforms:arm64", "files:src/Windows/ARM64/**.s" }
+    filter { "system:windows", "platforms:arm64", "files:src/**/*.asm" }
         buildcommands {
             "armasm64 %{file.relpath} -o %{cfg.objdir}/%{file.basename}.obj"
         }
@@ -208,40 +189,6 @@ project "FiberJobSystem"
     filter{}
 
     
-    
-
-    
-    
-
-    filter "configurations:Debug"
-        defines { "_DEBUG"  , "DEBUG"}
-        symbols "On"
-        buildoptions {
-            "--coverage"
-        }
-
-        linkoptions {
-            "--coverage"
-        }
-
-    filter "configurations:Release"
-        defines { "NDEBUG" }
-        symbols "On"
-        optimize "On"
-        buildoptions {
-            "--coverage"
-        }
-
-        linkoptions {
-            "--coverage"
-        }
-
-    filter "configurations:Dist"
-        defines { "NDEBUG" }
-        symbols "Off"
-        optimize "On"
-
-    filter {}
 
 group "Tests"
 
@@ -260,13 +207,12 @@ project "FiberJobSystemTests"
         "tests/**.cpp"
     }
 
-    libdirs {
-        "lib/LinuxX64/%{cfg.buildcfg}"
-    }
+    
 
     includedirs {
         "src",
-        "inc"
+        "inc",
+        "../EngineSDKTools/inc"
     }
 
 
@@ -276,20 +222,12 @@ project "FiberJobSystemTests"
         "gtest_main"
     }
 
-
-    targetdir "bin/tests/%{cfg.platform}/%{cfg.buildcfg}"
-    objdir "obj/tests/%{cfg.platform}/%{cfg.buildcfg}"
-
-
-    filter "files:**.c"
-        cdialect "C17"
-
-    filter "files:**.cpp"
-        cppdialect "C++20"
-
-
-    filter "system:linux"
-
+    filter{ "system:linux"}
+        targetdir "bin/tests/Linux/%{cfg.platform}/%{cfg.buildcfg}"
+        objdir "obj/tests/Linux/%{cfg.platform}/%{cfg.buildcfg}"
+        buildoptions{
+            "-fvisibility=hidden"
+        }
         includedirs {
             "/usr/include"
         }
@@ -297,10 +235,13 @@ project "FiberJobSystemTests"
         links {
             "pthread"
         }
+        defines{
+            "_SDK_LINUX"
+        }
 
-
-    filter "system:windows"
-
+    filter{ "system:windows"}
+        targetdir "bin/tests/Windows/%{cfg.platform}/%{cfg.buildcfg}"
+        objdir "obj/tests/Windows/%{cfg.platform}/%{cfg.buildcfg}"
         -- change this if you installed gtest somewhere else
         includedirs {
             "C:/Libraries/googletest/include"
@@ -309,66 +250,139 @@ project "FiberJobSystemTests"
         libdirs {
             "C:/Libraries/googletest/lib"
         }
-
-
-    filter "configurations:Debug"
-
-        defines {
-            "_DEBUG",
-            "DEBUG"
+        defines{
+            "_SDK_WINDOWS"
         }
+    filter{}
 
-        symbols "On"
+    filter "files:**.c"
+        cdialect "C17"
 
+    filter "files:**.cpp"
+        cppdialect "C++20"
+
+    filter {}
+
+    filter {"system:linux" , "platforms:x86" }
         buildoptions {
-            "--coverage"
+            "-m32"
         }
 
         linkoptions {
-            "--coverage"
+            "-m32"
+        }
+        libdirs {
+            "lib/Linux/x86/%{cfg.buildcfg}"
         }
 
-    filter "configurations:Release"
-
-        defines {
-            "_NDEBUG",
-            "NDEBUG"
+    filter {"system:linux" , "platforms:x64" }
+        libdirs {
+            "lib/Linux/x64/%{cfg.buildcfg}"
         }
 
-        symbols "On"
-        optimize "On"
-
-        buildoptions {
-            "--coverage"
+    filter {"system:linux" , "platforms:arm32" }
+        libdirs {
+            "lib/Linux/ARM32/%{cfg.buildcfg}"
         }
 
-        linkoptions {
-            "--coverage"
+    filter {"system:linux" , "platforms:arm64" }
+        libdirs {
+            "lib/Linux/ARM64/%{cfg.buildcfg}"
         }
 
-    filter "configurations:Dist"
+    filter {}
 
-        defines {
-            "_NDEBUG",
-            "NDEBUG"
+    filter {"system:windows" , "platforms:x86" }
+        
+        libdirs {
+            "lib/Windows/x86/%{cfg.buildcfg}"
         }
 
-        symbols "Off"
-        optimize "On"
+    filter {"system:windows" , "platforms:x64" }
+        libdirs {
+            "lib/Windows/x64/%{cfg.buildcfg}"
+        }
+
+    filter {"system:windows" , "platforms:arm32" }
+        libdirs {
+            "lib/Windows/ARM32/%{cfg.buildcfg}"
+        }
+
+    filter {"system:windows" , "platforms:arm64" }
+        libdirs {
+            "lib/Windows/ARM64/%{cfg.buildcfg}"
+        }
+
+    filter{}
+
+    
+    
+filter {}
+
+
+
+
+group "BenchMarks"
+
+project "FiberJobSystemPerformance"
+
+    kind "ConsoleApp"
+    language "C++"
+
+    
+
+    dependson {
+        "FiberJobSystem"
+    }
+
+    files {
+        "performance/**/*.cpp",
+        "performance/*.cpp",
+        "performance/**/*.c",
+        "performance/*.c"
+    }
+
+    includedirs {
+        "src",
+        "inc",
+        "../EngineSDKTools/inc"
+    }
+
+    links {
+        "FiberJobSystem",
+        "benchmark"
+    }
+
+    filter "files:**.c"
+        cdialect "C17"
+
+    filter "files:**.cpp"
+        cppdialect "C++20"
+    filter {}
+
+    filter{ "system:linux"}
+        targetdir "bin/perf/Linux/%{cfg.platform}/%{cfg.buildcfg}"
+        objdir "obj/perf/Linux/%{cfg.platform}/%{cfg.buildcfg}"
+        libdirs {
+            "lib/Linux/%{cfg.platform}/%{cfg.buildcfg}"
+        }
+        links {
+            "pthread"
+        }
+        buildoptions{
+            "-fvisibility=hidden"
+        }
+
+    filter{ "system:windows"}
+        targetdir "bin/perf/Windows/%{cfg.platform}/%{cfg.buildcfg}"
+        objdir "obj/perf/Windows/%{cfg.platform}/%{cfg.buildcfg}"
+        libdirs {
+            "lib/Windows/%{cfg.platform}/%{cfg.buildcfg}"
+        }
+
+  
+
         
 
 
-    filter "platforms:x86"
-        architecture "x86"
-
-    filter "platforms:x64"
-        architecture "x64"
-
-    filter "platforms:arm32"
-        architecture "arm"
-
-    filter "platforms:arm64"
-        architecture "arm64"
-
-
-filter {}
+    filter {}
